@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Cek Sertifikat</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f6f8fa;
+      text-align: center;
+    }
+    .container {
+      max-width: 500px;
+      background: white;
+      margin: 40px auto;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .valid {
+      background: #d4edda;
+      color: #155724;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .invalid {
+      background:#f8d7da;
+      color:#721c24;
+      padding:10px;
+      border-radius:8px;
+    }
+    input, button {
+      padding: 10px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Halaman Pencarian Sertifikat</h2>
+  <p>Cek data sertifikat Anda di sini.</p>
+
+  <input type="text" id="search" placeholder="Masukkan Nomor Sertifikat">
+  <br>
+  <button onclick="cekData()">Cari</button>
+
+  <div id="result"></div>
+</div>
+
+<script>
+const SHEET_URL = "https://opensheet.elk.sh/14RYupvAxlzaZHklF_kVfIhNj9onxsxp1H22CyvFxi3U/Sheet1";
+
+async function cekData() {
+  const id = document.getElementById("search").value.trim();
+  const resultDiv = document.getElementById("result");
+
+  resultDiv.innerHTML = "Loading...";
+
+  try {
+    const res = await fetch(SHEET_URL);
+    const data = await res.json();
+
+    const found = data.find(row => row.id === id);
+
+    if (found) {
+      resultDiv.innerHTML = `
+        <div class="valid">VALID! Nomor Sertifikat: ${id}</div>
+        <p><b>Nama Peserta IHT :</b> ${found.nama}</p>
+        <p><b>Instansi :</b> ${found.instansi}</p>
+        <p><b>Jenis Sertifikat :</b> ${found.jenis}</p>
+        <p><b>Narasumber :</b> ${found.narasumber}</p>
+      `;
+    } else {
+      resultDiv.innerHTML = `
+        <div class="invalid">Nomor sertifikat tidak ditemukan.</div>
+      `;
+    }
+
+  } catch (error) {
+    resultDiv.innerHTML = `
+      <div class="invalid">Gagal mengambil data!</div>
+    `;
+  }
+}
+</script>
+
+</body>
+</html>
